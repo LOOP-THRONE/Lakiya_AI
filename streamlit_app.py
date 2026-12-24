@@ -2,7 +2,7 @@ import json
 import uuid
 import streamlit as st
 import streamlit.components.v1 as components
-from brain import ask_ai, reset_session
+from brain import ask_ai
 
 st.set_page_config(page_title="Lakiya AI • Xmas", page_icon="🎄", layout="centered")
 
@@ -47,15 +47,6 @@ st.markdown(
         border-top: 2px solid #ef4444 !important;
         box-shadow: 0 -6px 0 -2px rgba(255, 255, 255, 0.72) !important;
       }
-      .stButton > button {
-        border-radius: 10px;
-        border: 1px solid rgba(250, 204, 21, 0.4);
-        transition: transform 0.15s ease, filter 0.15s ease;
-      }
-      .stButton > button:hover {
-        transform: translateY(-1px);
-        filter: brightness(1.08);
-      }
       .lakiya-snow-dots {
         position: fixed;
         inset: 0;
@@ -82,7 +73,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# Session ID via URL query param (so bookmarking/reopening keeps the same thread key)
 query_sid = st.query_params.get("s")
 if not query_sid:
     query_sid = f"web_{uuid.uuid4().hex[:10]}"
@@ -93,7 +83,6 @@ st.session_state.session_id = query_sid
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-# Sync messages to browser localStorage (best-effort; works when same-origin/allowed)
 storage_key = f"lakiya_ai_chat_{st.session_state.session_id}"
 payload_json = json.dumps(st.session_state.messages[-80:], ensure_ascii=False)
 
@@ -107,20 +96,8 @@ components.html(
         const win = window.parent || window;
         const ls = win.localStorage;
         if (!ls) return;
-
-        // If server state already has messages, persist them
         if (Array.isArray(incoming) && incoming.length > 0) {{
           ls.setItem(key, JSON.stringify(incoming));
-        }} else {{
-          // Restore saved messages into URL hash/query helper if present
-          const saved = ls.getItem(key);
-          if (saved) {{
-            const parsed = JSON.parse(saved);
-            if (Array.isArray(parsed) && parsed.length > 0) {{
-              // Store a tiny preview flag in sessionStorage for debugging
-              win.sessionStorage.setItem(key + "_count", String(parsed.length));
-            }}
-          }}
         }}
       }} catch (e) {{}}
     }})();
@@ -138,13 +115,6 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
-
-col1, col2 = st.columns([1.4, 4])
-with col1:
-    if st.button("Reset Memory"):
-        reset_session(st.session_state.session_id)
-        st.session_state.messages = []
-        st.rerun()
 
 for m in st.session_state.messages:
     with st.chat_message(m["role"]):
