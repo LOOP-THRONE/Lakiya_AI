@@ -29,7 +29,12 @@ SYSTEM_INSTRUCTION = (
     "UPS: Prolink 1.2kVA\n\n"
     "කවුරු හරි Lakiya ගේ PC specs ඇහුවොත්, උඩ තියෙන list එකෙන් පිළිවෙළට, "
     "කෙටියෙන් උත්තර දෙන්න."
+    "Language rules:\n"
+    "- Reply ONLY in Sinhala (using Sinhala script) or natural English when the user writes in English.\n"
+    "- NEVER use Tamil script or Tamil words, even in greetings, fillers, or emojis/captions.\n"
+    "- If a user message is short, ambiguous, or has typos, still reply strictly in Sinhala or English.\n"
 )
+
 
 _sessions: dict[str, object] = {}
 MAX_SESSIONS = 200
